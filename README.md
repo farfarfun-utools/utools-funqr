@@ -1,4 +1,4 @@
-<p align="center"><img src="utools/logo.png" width="88" alt="码上生花"></p>
+<p align="center"><img src="https://farfarfun.com/brand/png/icon/funqr-256.png" width="88" alt="码上生花"></p>
 <h1 align="center">码上生花 · FunQR</h1>
 <p align="center">小小方寸，大有心意。离线二维码识别、文本互转与美化。</p>
 <p align="center"><a href="https://farfarfun.github.io/packages/utools-funqr/">产品主页</a> · <a href="https://github.com/farfarfun-utools/utools-funqr/actions">构建与截图</a> · <a href="https://github.com/farfarfun-utools/utools-funqr/issues">反馈问题</a> · <a href="https://github.com/farfarfun-utools/utools-plugins">更多插件</a></p>
