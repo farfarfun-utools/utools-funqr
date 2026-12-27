@@ -40,7 +40,8 @@ export function contrast(dark: string, light: string): number {
 
 export function makeQrSvg(text: string, style: QrStyle) {
   if (!text.length) throw new Error('先写点内容，让灵感变成二维码')
-  if (textBytes(text) > MAX_TEXT_BYTES) throw new Error(`内容过长，请控制在 ${MAX_TEXT_BYTES} 字节内（汉字通常占 3 字节）`)
+  const extra = textBytes(text) - MAX_TEXT_BYTES
+  if (extra > 0) throw new Error(`内容过长，超出 ${extra} 字节。最多 ${MAX_TEXT_BYTES} 字节，汉字通常占 3 字节`)
   if (![style.foreground, style.background, style.accent].every(color => /^#[\da-f]{6}$/i.test(color))) throw new Error('请选择有效的颜色')
   if (contrast(style.foreground, style.background) < 4.5 || (style.gradient && contrast(style.accent, style.background) < 4.5)) throw new Error('颜色太接近了，请选择更深的码点或更浅的背景')
   if (!['square', 'rounded', 'dots', 'pill', 'diamond'].includes(style.shape)) throw new Error('不支持的码点样式')

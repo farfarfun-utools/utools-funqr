@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import logoUrl from '../utools/logo.png'
-import { onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import Icon from './components/Icon.vue'
 import Generator from './components/Generator.vue'
 import Scanner from './components/Scanner.vue'
 import { PRESETS, makeQrSvg } from './lib/qr'
-import { dataUrlToBlob, decodeCanvas, decodeImage, MAX_IMAGE_BYTES, rasterize } from './lib/image'
+import { decodeCanvas, decodeImage, qrImageSource, rasterize } from './lib/image'
 
 const view = ref<'generate' | 'decode'>('generate')
 const content = ref('')
+const generator = ref<InstanceType<typeof Generator>>()
 const scanner = ref<InstanceType<typeof Scanner>>()
 const notification = ref('')
 type Theme = 'system' | 'light' | 'dark'
@@ -26,7 +27,13 @@ function toggleTheme() {
   theme.value = theme.value === 'system' ? 'light' : theme.value === 'light' ? 'dark' : 'system'
   try { localStorage.setItem('funqr-theme', theme.value) } catch { /* 当前会话的主题仍然生效。 */ }
 }
-function generate(text: string) { content.value = text; view.value = 'generate' }
+function generate(text: string) {
+  generator.value?.useText()
+  content.value = text
+  view.value = 'generate'
+}
+function clearPassword() { generator.value?.clearPassword() }
+watch(view, value => { if (value === 'decode') clearPassword() })
 function paste(event: ClipboardEvent) { if (view.value === 'decode') scanner.value?.paste(event) }
 let toastTimer: ReturnType<typeof setTimeout>
 let unbindEnter: (() => void) | undefined
@@ -50,30 +57,23 @@ onMounted(() => {
   window.utools?.registerTool?.('decode_qr_image', async params => {
     const image = params?.image
     const path = params?.path
-    if ((image === undefined) === (path === undefined)) throw new Error('请提供图片 Data URL 或本机绝对路径，二选一')
-    let source: unknown
-    if (image === undefined) {
-      if (!window.funqr?.readImageFile) throw new Error('当前环境不支持读取本机文件路径，请提供图片 Data URL')
-      source = window.funqr.readImageFile(path as string)
-    } else {
-      source = image
-    }
-    if (typeof source !== 'string' || source.length > Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 100
-      || !/^data:image\/(png|jpeg|webp|gif|bmp);base64,[\da-z+/=]+$/i.test(source)) throw new Error('图片数据无效或超过 20 MB')
-    return { text: (await decodeImage(dataUrlToBlob(source))).text }
+    return { text: (await decodeImage(qrImageSource(image, path))).text }
   })
   media.addEventListener('change', syncTheme)
   window.addEventListener('paste', paste)
+  window.addEventListener('pagehide', clearPassword)
+  window.utools?.onPluginOut?.(clearPassword)
   const handleEnter = ({ code, payload }: { code: string; payload?: unknown }) => {
     if (!alive) return
     syncTheme()
-    view.value = code === 'decode' ? 'decode' : 'generate'
-    if (code === 'text-qr' && typeof payload === 'string') content.value = payload
+    view.value = code === 'decode' || code === 'decode-file' ? 'decode' : 'generate'
+    if (code === 'text-qr' && typeof payload === 'string') generate(payload)
+    if (code === 'decode-file') scanner.value?.openFile(payload)
   }
   if (window.funqr?.onEnter) unbindEnter = window.funqr.onEnter(handleEnter)
   else window.utools?.onPluginEnter(handleEnter)
 })
-onUnmounted(() => { alive = false; clearTimeout(toastTimer); unbindEnter?.(); media.removeEventListener('change', syncTheme); window.removeEventListener('paste', paste) })
+onUnmounted(() => { alive = false; clearTimeout(toastTimer); unbindEnter?.(); media.removeEventListener('change', syncTheme); window.removeEventListener('paste', paste); window.removeEventListener('pagehide', clearPassword) })
 </script>
 
 <template>
@@ -85,7 +85,7 @@ onUnmounted(() => { alive = false; clearTimeout(toastTimer); unbindEnter?.(); me
     </header>
     <main>
       <div class="intro"><div><span class="eyebrow">{{ view === 'generate' ? 'A LITTLE CODE, A LOT OF POSSIBILITIES' : 'EVERY CODE HAS A STORY' }}</span><h2>{{ view === 'generate' ? '把灵感，装进方寸之间。' : '轻轻一扫，让信息相见。' }}</h2></div><span class="offline-pill"><i></i>完全离线</span></div>
-      <Generator v-show="view === 'generate'" v-model="content" @notify="notify" />
+      <Generator ref="generator" v-show="view === 'generate'" v-model="content" @notify="notify" />
       <Scanner v-show="view === 'decode'" ref="scanner" @generate="generate" @notify="notify" />
     </main>
     <footer class="app-footer"><span><Icon name="shield" />本地处理 · 无上传 · 无历史记录</span><span>让每一次分享，都多一点美好</span></footer>

@@ -10,6 +10,7 @@
   "features": [
     { "code": "generate", "explain": "文本、网址生成二维码，并美化导出", "cmds": ["码上生花", "FunQR", "二维码", "生成二维码", "文本转二维码"] },
     { "code": "decode", "explain": "从图片、剪贴板或截图中识别二维码内容", "cmds": ["识别二维码", "二维码识别", "扫码", "二维码转文本"] },
+    { "code": "decode-file", "explain": "识别一张本机图片中的二维码", "cmds": [{ "type": "files", "label": "识别二维码", "fileType": "file", "match": "/\\.(png|jpe?g|webp|gif|bmp)$/i", "minLength": 1, "maxLength": 1 }] },
     { "code": "text-qr", "explain": "将选中的文本转成二维码", "cmds": [{ "type": "over", "label": "生成二维码", "minLength": 1, "maxLength": 1200 }] }
   ],
   "platform": ["darwin", "win32", "linux"],

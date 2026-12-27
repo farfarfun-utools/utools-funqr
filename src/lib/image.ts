@@ -20,6 +20,21 @@ export function dataUrlToBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: match[1] })
 }
 
+export function qrImageSource(image: unknown, path?: unknown): Blob {
+  if ((image === undefined) === (path === undefined)) throw new Error('请提供图片 Data URL 或本机绝对路径，二选一')
+  let source: unknown
+  if (image === undefined) {
+    if (!window.funqr?.readImageFile) throw new Error('当前环境不支持读取本机文件路径，请提供图片 Data URL')
+    if (typeof path !== 'string' || !path) throw new Error('请提供本机图片的绝对路径')
+    source = window.funqr.readImageFile(path)
+  } else {
+    source = image
+  }
+  if (typeof source !== 'string' || source.length > Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 100
+    || !/^data:image\/(png|jpeg|webp|gif|bmp);base64,[\da-z+/=]+$/i.test(source)) throw new Error('图片数据无效或超过 20 MB')
+  return dataUrlToBlob(source)
+}
+
 export function loadImage(source: string, signal?: AbortSignal): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(new DOMException('已取消', 'AbortError')); return }
