@@ -8,6 +8,7 @@ interface Window {
   }
   utools?: {
     onPluginEnter(callback: (action: { code: string; payload?: unknown }) => void): void
+    onPluginOut?(callback: () => void): void
     screenCapture?(callback: (image: string) => void): void
     copyText?(text: string): boolean
     copyImage?(image: string): boolean

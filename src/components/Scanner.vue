@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from 'vue'
 import Icon from './Icon.vue'
-import { clipboardImage, dataUrlToBlob, decodeImage, IMAGE_TYPES, saveBlob } from '../lib/image'
+import { clipboardImage, dataUrlToBlob, decodeImage, IMAGE_TYPES, qrImageSource, saveBlob } from '../lib/image'
 import { textBytes } from '../lib/qr'
 
 defineOptions({ name: 'QrScanner' })
@@ -15,12 +15,13 @@ const dragging = ref(false)
 const fileInput = ref<HTMLInputElement>()
 let controller: AbortController | undefined
 let alive = true
+let sourceId = 0
 
 async function scan(blob: Blob) {
-  controller?.abort()
+  clearScan()
   const request = new AbortController()
   controller = request
-  busy.value = true; result.value = null; preview.value = ''; error.value = ''
+  busy.value = true
   try {
     const decoded = await decodeImage(blob, request.signal)
     if (!request.signal.aborted && alive) { result.value = decoded.text; preview.value = decoded.image.toDataURL('image/png') }
@@ -28,6 +29,17 @@ async function scan(blob: Blob) {
     if (!request.signal.aborted && alive) error.value = cause instanceof Error ? cause.message : '识别失败，请重试'
   } finally { if (!request.signal.aborted && alive) busy.value = false }
 }
+function openFile(payload: unknown) {
+  clearScan()
+  const file = Array.isArray(payload) && payload.length === 1 ? payload[0] : null
+  if (!file || file.isFile !== true || typeof file.path !== 'string' || !file.path) {
+    error.value = '请选择一张本机二维码图片'
+    return
+  }
+  try { void scan(qrImageSource(undefined, file.path)) }
+  catch (cause) { error.value = cause instanceof Error ? cause.message : '读取图片失败' }
+}
+
 function chooseFile(event: Event) {
   const input = event.target as HTMLInputElement
   if (input.files?.[0]) void scan(input.files[0])
@@ -45,6 +57,7 @@ function drop(event: DragEvent) {
   else error.value = '请拖入本地图片文件'
 }
 function clearScan() {
+  sourceId++
   controller?.abort()
   busy.value = false
   result.value = null
@@ -62,14 +75,16 @@ function paste(event: ClipboardEvent) {
 }
 async function pasteImage() {
   error.value = ''
-  try { const blob = await clipboardImage(); if (alive) await scan(blob) }
-  catch (cause) { if (alive) error.value = cause instanceof Error ? cause.message : '无法读取剪贴板，请直接粘贴图片' }
+  const id = ++sourceId
+  try { const blob = await clipboardImage(); if (alive && id === sourceId) await scan(blob) }
+  catch (cause) { if (alive && id === sourceId) error.value = cause instanceof Error ? cause.message : '无法读取剪贴板，请直接粘贴图片' }
 }
 function capture() {
   error.value = ''
   if (!window.utools?.screenCapture) { error.value = '截图识别需在 uTools 中使用，也可以粘贴截图或选择图片'; return }
+  const id = ++sourceId
   window.utools.screenCapture(async data => {
-    if (!data || !alive) return
+    if (!data || !alive || id !== sourceId) return
     try {
       if (!/^data:image\/(png|jpeg);base64,/.test(data)) throw new Error('截图格式不支持')
       await scan(dataUrlToBlob(data))
@@ -96,7 +111,7 @@ function exportText() {
     } else { saveBlob(new Blob([result.value], { type: 'text/plain;charset=utf-8' }), 'FunQR-result.txt'); emit('notify', '已开始下载文本') }
   } catch (cause) { error.value = cause instanceof Error ? cause.message : '保存失败' }
 }
-defineExpose({ paste })
+defineExpose({ paste, openFile })
 onUnmounted(() => { alive = false; controller?.abort() })
 </script>
 

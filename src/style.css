@@ -2,9 +2,9 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   font-synthesis: none; -webkit-font-smoothing: antialiased; line-height: 1.5;
   color: var(--ink); background: var(--bg); color-scheme: light;
-  --bg: #faf9f6; --surface: #fff; --ink: #302b3e; --muted: #76717e; --line: #e8e4eb;
-  --accent: #7956ac; --accent-soft: #f1eaf9; --stage: #eee8f5; --stage-ink: #736084;
-  --success: #427a60; --danger: #af4d55; --danger-soft: #fff0f0; --subtle: #f6f4f7;
+  --bg: #faf9f6; --surface: #fff; --ink: #302b3e; --muted: #625b6c; --line: #e8e4eb;
+  --accent: #70499e; --accent-soft: #f1eaf9; --stage: #eee8f5; --stage-ink: #736084;
+  --success: #31694c; --danger: #af4d55; --danger-soft: #fff0f0; --subtle: #f6f4f7;
 }
 :root[data-theme='dark'] {
   color-scheme: dark; --bg: #211e28; --surface: #2b2733; --ink: #eee9f2; --muted: #b3aabd; --line: #423b4a;
@@ -57,7 +57,6 @@ textarea::placeholder { color: var(--muted); }
 .sample-link, .input-tip { height: 24px; display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--muted); }
 .sample-link { padding: 0; color: var(--accent); }
 .sample-link svg, .input-tip svg { width: 12px; height: 12px; }
-.style-heading { margin-top: 5px; }
 .presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; margin-bottom: 10px; padding: 2px; }
 .presets button { padding: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; line-height: 1.2; color: var(--muted); transition: color .15s ease, transform .15s ease; }
 .presets button:hover { color: var(--ink); }
@@ -293,4 +292,68 @@ kbd { font: inherit; border: 1px solid var(--line); padding: 2px 4px; background
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+.generator { grid-template-areas: 'editor preview' 'styles preview'; grid-template-rows: auto 1fr; row-gap: 5px; }
+.editor-column { grid-area: editor; min-width: 0; }
+.preview-column { grid-area: preview; min-width: 0; }
+.style-options { grid-area: styles; min-width: 0; }
+.style-options > summary { color: var(--ink); cursor: pointer; padding: 4px 0 8px; font-size: 13px; font-weight: 600; }
+.style-options > summary::marker, .template-preview summary::marker { color: var(--accent); }
+.style-options > summary span { margin-left: 8px; font-size: 10px; color: var(--muted); font-weight: 400; }
+.content-tabs { display: flex; align-items: center; gap: 3px; margin-bottom: 7px; }
+.content-tabs button, .repair-actions button, .password-box button { padding: 5px 10px; font-size: 12px; border-radius: 7px; color: var(--muted); }
+.content-tabs [aria-pressed=true], .content-tabs button:hover, .password-box button:hover { background: var(--accent-soft); color: var(--accent); }
+.content-tabs [aria-pressed=true] { font-weight: 600; }
+.clear-template { margin-left: auto; }
+.template-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px; font-size: 11px; color: var(--muted); }
+.template-fields label { min-width: 0; }
+.template-fields label:focus-within { outline: none; }
+.template-fields input:not([type=checkbox]), .template-fields select {
+  display: block; width: 100%; min-width: 0; margin-top: 2px; padding: 6px 9px; height: 32px;
+  border: 1px solid var(--line); color: var(--ink); font-size: 12px; background: var(--surface); border-radius: 7px;
+}
+.template-fields .password-box { position: relative; grid-column: 1 / -1; }
+.template-fields .password-box input:not([type=checkbox]) { padding-right: 54px; }
+.password-box button { position: absolute; right: 2px; top: 4px; color: var(--accent); }
+.template-fields .hidden-network { display: flex; align-items: center; gap: 3px; }
+.hidden-network input { accent-color: var(--accent); }
+.template-tip { margin-left: -42px; text-align: right; align-self: center; font-size: 10px; }
+.editor-column .input-tip { min-height: 24px; height: auto; font-size: 10px; flex-wrap: wrap; }
+.template-preview { min-width: 0; max-width: 100%; }
+.template-preview summary { color: var(--accent); cursor: pointer; }
+.template-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px; margin: 6px 0; background: var(--subtle); border: 1px solid var(--line); border-radius: 6px; }
+.jump-preview { display: none; }
+.repair-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.repair-actions button { background: var(--surface); color: var(--accent); font-size: 11px; }
+.repair-actions button:hover { background: var(--accent-soft); }
+@media (max-width: 620px) {
+  .app-shell { padding-inline: 14px; }
+  .app-header { padding: 9px 0; gap: 7px; }
+  .app-header .brand-icon { width: 30px; height: 30px; }
+  .brand p, .intro, .preview-heading, .export-note { display: none; }
+  .view-switch button { min-height: 32px; }
+  main { padding-top: 8px; }
+  .generator { grid-template-areas: 'editor' 'preview' 'styles'; grid-template-rows: auto; gap: 8px; }
+  .text-editor textarea { height: 76px; padding: 9px 11px; font-size: 14px; }
+  .editor-tools span { font-size: 10px; }
+  .jump-preview { display: inline-block; color: var(--accent); margin-left: auto; padding: 4px 0 4px 5px; font-size: 11px; }
+  .preview-stage { padding: 12px; }
+  .preview-state { font-size: 11px; }
+  .qr-paper { max-width: 204px; margin: 0 auto 8px; }
+  .export-settings { margin: 8px 0; }
+  .generator .preview-column { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; }
+  .preview-stage, .export-actions, .preview-column .error-message { grid-column: 1 / -1; }
+  .generator .export-actions { order: 1; }
+  .generator .export-settings { gap: 10px; justify-content: flex-start; }
+  .generator .svg-export { margin: 0; font-size: 11px; }
+  .style-options { border-top: 1px solid var(--line); }
+  .style-options > summary { padding: 10px 0; }
+  .app-footer { margin-top: 4px; }
+  .app-footer > span:last-child { display: none; }
+}
+@media (max-width: 355px) {
+  .content-tabs button { padding-inline: 7px; }
+  .color-controls { gap: 5px; flex-wrap: wrap; }
+  .shape-options button { flex-direction: column; }
 }
